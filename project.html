@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Project · Lilit Mnatsakanyan</title>
+  <meta name="description" content="Lilit Mnatsakanyan: Data Scientist in Yerevan. Generative models, reinforcement learning, NLP, multi-agent systems, and design.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <nav class="nav"><div class="wrap">
+    <a class="logo" href="index.html">Lilit<span>.</span></a>
+    <ul>
+      <li><a href="index.html">Home</a></li>
+      <li><a href="projects.html" aria-current="page">Projects</a></li>
+      <li><a href="design.html">Design</a></li>
+      <li><a href="about.html">About</a></li>
+    </ul>
+    <button class="theme" aria-label="Switch colour theme"></button>
+  </div></nav>
+
+  <section class="phero"><div class="wrap">
+    <a class="back" href="projects.html">← All projects</a>
+    <span class="kicker" id="pyear"></span>
+    <h2 id="ptitle"></h2>
+    <div class="meta" id="pmeta"></div>
+  </div></section>
+  <section style="padding-top:0"><div class="wrap" id="pbody"></div></section>
+
+  <footer id="contact"><div class="wrap">
+    <div><span class="sign">Lilit</span> &nbsp;·&nbsp; Yerevan, Armenia</div>
+    <div class="links"><a href="https://github.com/LilithMnatsakanyan">GitHub</a><a href="https://linkedin.com/in/lilithmnatsakanian">LinkedIn</a></div>
+  </div></footer>
+
+  <script src="assets/projects.js"></script>
+  <script src="assets/main.js"></script>
+  <script>
+    const p = PROJECTS.find((x) => x.id === new URLSearchParams(location.search).get("p")) || PROJECTS[0];
+    document.title = p.title + " · Lilit Mnatsakanyan";
+    document.getElementById("pyear").textContent = p.year;
+    document.getElementById("ptitle").innerHTML = p.long || p.title;
+    document.getElementById("pmeta").innerHTML = p.tags.map((t) => `<span class="tag">${t}</span>`).join("")
+      + (p.demo === "live" ? '<span class="badge live">● Live demo</span>' : p.demo === "soon" ? '<span class="badge soon">Demo coming</span>' : "");
+    let body = `<div class="prose"><p style="font-size:19px">${p.summary}</p></div>`;
+    if (p.embed) body += `<h3 style="font-family:var(--serif);font-weight:500;font-size:26px;margin:40px 0 16px">Play it here</h3>
+      <iframe class="demo-frame" src="${p.embed}" title="${p.title}" loading="lazy"></iframe>`;
+    else if (p.demo === "soon") body += `<div class="panel" style="margin-top:30px"><h3>An interactive demo is on the way</h3>
+      <p>Soon you will be able to try this project right on this page.</p></div>`;
+    body += `<div class="btns" style="margin-top:34px"><a class="btn primary" href="${p.repo}">Code and results on GitHub →</a></div>`;
+    document.getElementById("pbody").innerHTML = body;
+  </script>
+</body>
+</html>

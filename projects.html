@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Projects · Lilit Mnatsakanyan</title>
+  <meta name="description" content="Lilit Mnatsakanyan: Data Scientist in Yerevan. Generative models, reinforcement learning, NLP, multi-agent systems, and design.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <nav class="nav"><div class="wrap">
+    <a class="logo" href="index.html">Lilit<span>.</span></a>
+    <ul>
+      <li><a href="index.html">Home</a></li>
+      <li><a href="projects.html" aria-current="page">Projects</a></li>
+      <li><a href="design.html">Design</a></li>
+      <li><a href="about.html">About</a></li>
+    </ul>
+    <button class="theme" aria-label="Switch colour theme"></button>
+  </div></nav>
+
+  <section><div class="wrap">
+    <div class="section-head"><div><span class="kicker">things I've built</span><h2>All <em>projects</em></h2>
+      <p class="sub">Filter by topic. <span id="count"></span></p></div></div>
+    <div class="filters" id="filters"></div>
+    <div class="grid" id="all"></div>
+  </div></section>
+
+  <footer id="contact"><div class="wrap">
+    <div><span class="sign">Lilit</span> &nbsp;·&nbsp; Yerevan, Armenia</div>
+    <div class="links"><a href="https://github.com/LilithMnatsakanyan">GitHub</a><a href="https://linkedin.com/in/lilithmnatsakanian">LinkedIn</a></div>
+  </div></footer>
+
+  <script src="assets/projects.js"></script>
+  <script src="assets/main.js"></script>
+  <script>
+    const tags = ["All", "Live demo", ...new Set(PROJECTS.flatMap((p) => p.tags))];
+    const box = document.getElementById("filters"), grid = document.getElementById("all");
+    function show(tag) {
+      const list = [...PROJECTS].sort((a, b) => b.sort - a.sort).filter((p) => tag === "All" || (tag === "Live demo" ? p.demo === "live" : p.tags.includes(tag)));
+      grid.innerHTML = list.map(cardHTML).join("");
+      document.getElementById("count").textContent = `${list.length} shown.`;
+      box.querySelectorAll(".chip").forEach((c) => c.setAttribute("aria-pressed", c.textContent === tag));
+      reveal(grid);
+    }
+    box.innerHTML = tags.map((t) => `<button class="chip" aria-pressed="false">${t}</button>`).join("");
+    box.addEventListener("click", (e) => e.target.matches(".chip") && show(e.target.textContent));
+    show("All");
+  </script>
+</body>
+</html>

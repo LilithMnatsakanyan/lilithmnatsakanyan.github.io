@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MealPro · Lilit Mnatsakanyan</title>
+  <meta name="description" content="Lilit Mnatsakanyan: Data Scientist in Yerevan. Generative models, reinforcement learning, NLP, multi-agent systems, and design.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <nav class="nav"><div class="wrap">
+    <a class="logo" href="index.html">Lilit<span>.</span></a>
+    <ul>
+      <li><a href="index.html">Home</a></li>
+      <li><a href="projects.html" aria-current="page">Projects</a></li>
+      <li><a href="design.html">Design</a></li>
+      <li><a href="about.html">About</a></li>
+    </ul>
+    <button class="theme" aria-label="Switch colour theme"></button>
+  </div></nav>
+
+  <section class="phero"><div class="wrap">
+    <a class="back" href="projects.html">← All projects</a>
+    <span class="kicker">2026 · personal project</span>
+    <h2>MealPro: a <em>multi-agent</em> meal planner</h2>
+    <div class="meta"><span class="tag">Multi-agent</span><span class="tag">NLP</span><span class="tag">ML</span><span class="badge live">● Live app</span></div>
+    <div class="prose" style="margin-top:22px">
+      <p style="font-size:19px">A mobile-first web app for planning meals and tracking calories and macronutrients, in Armenian. Ask the AI assistant in plain Armenian, for example "something with chicken for dinner", and four agents work in sequence to pick a dish that fits your request, what is left of your day's calorie and protein budget, and nutrition rules for your profile.</p>
+    </div>
+  </div></section>
+
+  <section style="padding-top:0"><div class="wrap">
+    <span class="kicker">the pipeline</span><h2 style="margin-bottom:18px">How a request <em>flows</em></h2>
+    <div class="flow reveal"><span>Request in Armenian</span><i>→</i><span>1 · Preference</span><i>→</i><span>2 · Retrieval</span><i>→</i><span>3 · Ranker</span><i>→</i><span>4 · Expert system</span><i>→</i><span>Dish + explanation</span></div>
+    <p class="note" style="margin-top:16px;max-width:760px">An orchestrator runs the agents in order and passes along the day's context: calories and protein already planned, the dishes of the last 7 days, and the meal type. If the expert system rejects every candidate, retrieval runs again without them, up to 3 rounds.</p>
+  </div></section>
+
+  <section style="padding-top:20px"><div class="wrap">
+    <span class="kicker">four kinds of AI</span><h2 style="margin-bottom:28px">The <em>agents</em></h2>
+    <div class="agents">
+      <div class="agent reveal"><div class="num">agent 1</div><h3>Preference agent</h3><span class="para">Neural (LLM) + rules</span>
+        <p>Gemini 2.5 Flash turns the request into structured preferences: meal type, wanted and disliked ingredients, taste, heaviness. An Armenian keyword parser runs on every request too, matching inflected words to their stems, and the two results are merged on a vocabulary of 65 food concepts. Below 0.5 confidence the app asks a clarifying question.</p></div>
+      <div class="agent reveal"><div class="num">agent 2</div><h3>Retrieval agent</h3><span class="para">Information retrieval</span>
+        <p>Searches a catalogue of about 70 dishes with three signals: concept matches, character-trigram TF-IDF cosine similarity (robust to Armenian case endings) and fit with the meal type. A strict pass relaxes to a loose one when fewer than 5 dishes qualify. Returns up to 25 candidates.</p></div>
+      <div class="agent reveal"><div class="num">agent 3</div><h3>Ranker agent</h3><span class="para">Machine learning, learning to rank</span>
+        <p>A LightGBM LambdaRank model with 150 trees orders the candidates by 16 features: match with the request, fit with the remaining calories and protein, variety over 7 days, past likes, price. It is trained in Python and runs in the browser through a small TypeScript interpreter.</p></div>
+      <div class="agent reveal"><div class="num">agent 4</div><h3>Expert system</h3><span class="para">Symbolic AI, rules</span>
+        <p>Computes BMR (Mifflin–St Jeor), TDEE and daily targets. A hard rule rejects a dish that would put the day more than 20% over the calorie target; soft rules warn at 10–20% over, on repeats within 7 days and on a poor meal-type fit.</p></div>
+    </div>
+  </div></section>
+
+  <section style="padding-top:20px"><div class="wrap">
+    <span class="kicker">does the ranker help?</span><h2 style="margin-bottom:22px">Training the <em>ranker</em></h2>
+    <div class="prose"><p>With no real users at the start, the ranker learned from 4,000 simulated requests, labelled by a hidden satisfaction function with noise. On 800 held-out simulated requests:</p></div>
+    <table class="nice reveal"><tr><th>Metric</th><th>LightGBM</th><th>Weighted formula</th></tr>
+      <tr><td>NDCG@1</td><td><b>0.740</b></td><td>0.571</td></tr>
+      <tr><td>NDCG@5</td><td><b>0.775</b></td><td>0.640</td></tr>
+      <tr><td>Best dish ranked first</td><td><b>49.8%</b></td><td>32.5%</td></tr></table>
+    <p class="note" style="margin-top:14px;max-width:700px">These numbers show how well the model recovers the simulated preferences, not real users' satisfaction. The app logs every shown top 5 and the user's reaction, so the ranker can be retrained on real use.</p>
+  </div></section>
+
+  <section style="padding-top:20px"><div class="wrap">
+    <div class="callout reveal"><div><h3>Try the real app</h3><p>Free sign-up with an email address. The interface is in Armenian.</p></div>
+      <a class="btn" href="https://mealproam.lovable.app">Open MealPro →</a></div>
+    <p class="note" style="margin-top:18px">Read more: <a href="https://github.com/LilithMnatsakanyan/mealpro-multi-agent-meal-planner">system description on GitHub</a> · <a href="https://github.com/LilithMnatsakanyan/mealpro-project-plan">project management plan</a></p>
+  </div></section>
+
+  <footer id="contact"><div class="wrap">
+    <div><span class="sign">Lilit</span> &nbsp;·&nbsp; Yerevan, Armenia</div>
+    <div class="links"><a href="https://github.com/LilithMnatsakanyan">GitHub</a><a href="https://linkedin.com/in/lilithmnatsakanian">LinkedIn</a></div>
+  </div></footer>
+
+  <script src="assets/projects.js"></script>
+  <script src="assets/main.js"></script>
+</body>
+</html>
