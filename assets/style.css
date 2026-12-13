@@ -410,4 +410,7 @@ table.nice th { font-size: 13px; color: var(--muted); }
 }
 @media (max-width: 600px) { .gtile.wide { column-span: all; margin-bottom: 10px; } }
 
-.sk-gap { display: block; height: 10px; }
+.sk-groups span { display: block; }
+.sk-label { font-size: 11.5px; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; color: var(--lav); margin-top: 12px; line-height: 1.4; }
+.sk-label:first-child { margin-top: 0; }
+.sk-items { color: var(--muted); }
