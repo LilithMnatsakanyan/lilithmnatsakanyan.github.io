@@ -57,21 +57,34 @@ function cardHTML(p) {
   if (!c || reduced) return;
   const ctx = c.getContext("2d");
   const dpr = devicePixelRatio || 1;
-  let w, h, nodes, mouse = { x: -9999, y: -9999 };
+  let w = 0, h = 0, nodes = [], mouse = { x: -9999, y: -9999 };
+  const node = (i) => ({
+    x: Math.random() * w, y: Math.random() * h, r: (1.6 + Math.random() * 2.6) * dpr, hue: i % 3,
+    vx: (Math.random() - 0.5) * 0.35 * dpr, vy: (Math.random() - 0.5) * 0.35 * dpr,
+  });
+  // Keep the bitmap the same size as the element. When the hero grows or shrinks
+  // (the typed line wraps, a phone's address bar hides) the dots are stretched to
+  // the new box, not scattered again, and only the missing or extra ones change.
   function size() {
     const r = c.getBoundingClientRect();
-    w = c.width = r.width * dpr; h = c.height = r.height * dpr;
-    const n = Math.min(80, Math.round((r.width * r.height) / 15000));
-    nodes = Array.from({ length: n }, (_, i) => ({
-      x: Math.random() * w, y: Math.random() * h, r: (1.6 + Math.random() * 2.6) * dpr, hue: i % 3,
-      vx: (Math.random() - 0.5) * 0.35 * dpr, vy: (Math.random() - 0.5) * 0.35 * dpr,
-    }));
+    const nw = Math.round(r.width * dpr), nh = Math.round(r.height * dpr);
+    if (!nw || !nh || (nw === w && nh === h)) return;
+    if (w && h) for (const p of nodes) { p.x *= nw / w; p.y *= nh / h; }
+    w = c.width = nw; h = c.height = nh;
+    const n = Math.min(80, Math.max(14, Math.round((r.width * r.height) / 15000)));
+    while (nodes.length < n) nodes.push(node(nodes.length));
+    nodes.length = n;
   }
-  c.parentElement.addEventListener("mousemove", (e) => {
+  // Only a real mouse pulls the dots. A finger tap on a phone would otherwise leave
+  // an invisible "cursor" behind, and the dots would slowly bunch up around it.
+  const away = () => (mouse = { x: -9999, y: -9999 });
+  c.parentElement.addEventListener("pointermove", (e) => {
+    if (e.pointerType !== "mouse") return away();
     const r = c.getBoundingClientRect();
     mouse = { x: (e.clientX - r.left) * dpr, y: (e.clientY - r.top) * dpr };
   });
-  c.parentElement.addEventListener("mouseleave", () => (mouse = { x: -9999, y: -9999 }));
+  c.parentElement.addEventListener("pointerleave", away);
+  c.parentElement.addEventListener("touchstart", away, { passive: true });
   function frame() {
     const css = getComputedStyle(document.documentElement);
     const cols = ["--rose", "--lav", "--peach"].map((v) => css.getPropertyValue(v).trim());
@@ -81,8 +94,8 @@ function cardHTML(p) {
       const dm = Math.hypot(p.x - mouse.x, p.y - mouse.y);
       if (dm < reach) { p.x += (mouse.x - p.x) * 0.004; p.y += (mouse.y - p.y) * 0.004; }
       p.x += p.vx; p.y += p.vy;
-      if (p.x < 0 || p.x > w) p.vx *= -1;
-      if (p.y < 0 || p.y > h) p.vy *= -1;
+      if (p.x < 0) { p.x = 0; p.vx = Math.abs(p.vx); } else if (p.x > w) { p.x = w; p.vx = -Math.abs(p.vx); }
+      if (p.y < 0) { p.y = 0; p.vy = Math.abs(p.vy); } else if (p.y > h) { p.y = h; p.vy = -Math.abs(p.vy); }
     }
     for (let i = 0; i < nodes.length; i++) {
       const a = nodes[i];
@@ -107,7 +120,8 @@ function cardHTML(p) {
     ctx.globalAlpha = 1;
     requestAnimationFrame(frame);
   }
-  addEventListener("resize", size);
+  if ("ResizeObserver" in window) new ResizeObserver(size).observe(c);
+  else addEventListener("resize", size);
   size(); frame();
 })();
 
@@ -116,6 +130,23 @@ function cardHTML(p) {
   const el = document.querySelector(".typed");
   if (!el) return;
   const words = JSON.parse(el.dataset.words);
+  // Reserve the height of the longest wrap, so the hero (and the page under it)
+  // does not jump up and down on narrow screens while the words are typed.
+  const line = el.parentElement;
+  let lastW = 0;
+  function reserve() {
+    if (line.clientWidth === lastW) return;
+    lastW = line.clientWidth;
+    const keep = el.textContent;
+    line.style.minHeight = "";
+    let tallest = 0;
+    for (const w of words) { el.textContent = w; tallest = Math.max(tallest, line.offsetHeight); }
+    el.textContent = keep;
+    line.style.minHeight = tallest + "px";
+  }
+  reserve();
+  if (document.fonts) document.fonts.ready.then(() => { lastW = 0; reserve(); });
+  addEventListener("resize", reserve);
   let wi = 0, ci = 0, del = false;
   (function tick() {
     const w = words[wi];
