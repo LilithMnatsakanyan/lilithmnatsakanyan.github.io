@@ -409,3 +409,5 @@ table.nice th { font-size: 13px; color: var(--muted); }
   .ghero { margin-bottom: 10px; }
 }
 @media (max-width: 600px) { .gtile.wide { column-span: all; margin-bottom: 10px; } }
+
+.sk-gap { display: block; height: 10px; }
