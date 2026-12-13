@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Գուշակ Մանուշակ 🌸</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Armenian:wght@400;600;700;900&family=Noto+Sans+Armenian:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0a12;
+    --surface: #16111f;
+    --surface2: #1e1729;
+    --border: #2e2440;
+    --violet: #c084fc;
+    --violet-dim: #7c3aed;
+    --pink: #f472b6;
+    --pink-dim: #be185d;
+    --cyan: #67e8f9;
+    --green: #4ade80;
+    --amber: #fbbf24;
+    --text: #f1e8ff;
+    --text-muted: #9c87b8;
+    --glow-v: 0 0 20px rgba(192,132,252,0.35);
+    --glow-g: 0 0 14px rgba(74,222,128,0.45);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Noto Sans Armenian', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background:
+      radial-gradient(ellipse 60% 40% at 20% 20%, rgba(124,58,237,0.12) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 35% at 80% 80%, rgba(244,114,182,0.10) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 50% at 50% 50%, rgba(103,232,249,0.05) 0%, transparent 70%);
+    pointer-events: none; z-index: 0;
+  }
+
+  .wrapper { position: relative; z-index: 1; }
+
+  /* ── Header ── */
+  header {
+    text-align: center;
+    padding: 2.5rem 1rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(180deg, rgba(192,132,252,0.05) 0%, transparent 100%);
+  }
+
+  /* Extra padding-bottom prevents gradient-clip from cutting Armenian descenders */
+  .logo {
+    display: inline-block;
+    font-family: 'Noto Serif Armenian', serif;
+    font-size: clamp(2rem, 6vw, 3.5rem);
+    font-weight: 900;
+    line-height: 1.4;
+    padding-bottom: 0.15em;
+    background: linear-gradient(135deg, var(--violet), var(--pink), var(--cyan));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: -1px;
+  }
+
+  .logo-icon {
+    display: inline-block;
+    -webkit-text-fill-color: initial;
+    filter: drop-shadow(0 0 8px rgba(244,114,182,0.8));
+    animation: float 3s ease-in-out infinite;
+  }
+
+  @keyframes float {
+    0%,100% { transform: translateY(0); }
+    50%      { transform: translateY(-6px); }
+  }
+
+  .subtitle {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    margin-top: 0.5rem;
+    font-weight: 300;
+    letter-spacing: 1px;
+  }
+
+  /* ── Layout ── */
+  .game-layout {
+    display: grid;
+    grid-template-columns: 1fr 380px;
+    gap: 1.5rem;
+    max-width: 1140px;
+    margin: 2rem auto;
+    padding: 0 1.5rem 3rem;
+  }
+  @media (max-width: 820px) { .game-layout { grid-template-columns: 1fr; } }
+
+  /* ── Card ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .card::before {
+    content: '';
+    position: absolute; inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(135deg, rgba(192,132,252,0.2), transparent, rgba(244,114,182,0.1));
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+
+  .card-title {
+    font-family: 'Noto Serif Armenian', serif;
+    font-size: 1rem; font-weight: 700;
+    color: var(--violet);
+    text-transform: uppercase; letter-spacing: 2px;
+    margin-bottom: 1.2rem;
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+
+  /* ── Setup ── */
+  .setup-area { display: flex; flex-direction: column; gap: 1rem; }
+
+  .instructions {
+    background: var(--surface2);
+    border: 1px solid rgba(192,132,252,0.2);
+    border-radius: 10px;
+    padding: 1rem 1.2rem;
+    font-size: 0.88rem; line-height: 1.7;
+    color: var(--text-muted);
+  }
+  .instructions strong { color: var(--violet); }
+
+  .word-input-row { display: flex; gap: 0.8rem; align-items: center; flex-wrap: wrap; }
+  .letter-boxes   { display: flex; gap: 0.5rem; }
+
+  .letter-box {
+    width: 52px; height: 52px;
+    background: var(--surface2);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    text-align: center;
+    font-size: 1.4rem;
+    font-family: 'Noto Serif Armenian', serif; font-weight: 700;
+    color: var(--text);
+    transition: border-color .2s, box-shadow .2s;
+    text-transform: uppercase;
+  }
+  .letter-box:focus { outline: none; border-color: var(--violet); box-shadow: var(--glow-v); }
+
+  /* ── Buttons ── */
+  .btn {
+    padding: .65rem 1.4rem;
+    border: none; border-radius: 10px;
+    font-family: 'Noto Sans Armenian', sans-serif;
+    font-size: .88rem; font-weight: 600;
+    cursor: pointer; transition: all .2s;
+    display: inline-flex; align-items: center; gap: .4rem;
+    white-space: nowrap;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--violet-dim), var(--pink-dim));
+    color: #fff;
+    box-shadow: 0 4px 15px rgba(124,58,237,.3);
+  }
+  .btn-primary:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(124,58,237,.5); }
+  .btn-primary:disabled { opacity: .4; cursor: not-allowed; }
+
+  .btn-evolve {
+    background: linear-gradient(135deg, #7c3aed, #c026d3, #db2777);
+    color: #fff; font-size: 1rem;
+    padding: .8rem 2rem;
+    box-shadow: 0 4px 20px rgba(192,132,252,.4);
+    width: 100%; justify-content: center;
+    font-family: 'Noto Serif Armenian', serif;
+  }
+  .btn-evolve:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(192,132,252,.6); }
+  .btn-evolve:disabled { opacity: .35; cursor: not-allowed; }
+
+  .btn-reset {
+    background: var(--surface2); color: var(--text-muted);
+    border: 1px solid var(--border);
+    width: 100%; justify-content: center; margin-top: .5rem;
+  }
+  .btn-reset:hover { background: var(--border); color: var(--text); }
+
+  .btn-auto {
+    background: var(--surface2); color: var(--cyan);
+    border: 1px solid rgba(103,232,249,.3);
+    justify-content: center;
+    font-size: .82rem;
+  }
+  .btn-auto:hover { background: rgba(103,232,249,.08); border-color: var(--cyan); }
+
+  /* ── Generation header ── */
+  .generation-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 1rem;
+  }
+  .gen-badge {
+    background: linear-gradient(135deg, rgba(192,132,252,.15), rgba(244,114,182,.1));
+    border: 1px solid rgba(192,132,252,.3);
+    border-radius: 20px; padding: .25rem .8rem;
+    font-size: .8rem; color: var(--violet); font-weight: 600;
+  }
+
+  /* ── Individuals ── */
+  .individuals-grid { display: flex; flex-direction: column; gap: .75rem; }
+
+  .individual-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: .8rem 1rem;
+    display: flex; align-items: center; gap: .75rem; flex-wrap: wrap;
+    transition: all .3s;
+  }
+  .individual-card.winner {
+    border-color: var(--green);
+    animation: pulse-win 1s ease-in-out 3;
+  }
+  .individual-card.elite {
+    border-color: var(--amber);
+    box-shadow: 0 0 14px rgba(251,191,36,.2);
+  }
+  .elite-badge {
+    font-size: .65rem; font-weight: 700;
+    color: var(--amber);
+    background: rgba(251,191,36,.12);
+    border: 1px solid rgba(251,191,36,.35);
+    border-radius: 5px;
+    padding: .1rem .4rem;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  @keyframes pulse-win {
+    0%,100% { box-shadow: 0 0 20px rgba(74,222,128,.2); }
+    50%      { box-shadow: 0 0 40px rgba(74,222,128,.5); }
+  }
+
+  .ind-number {
+    width: 26px; height: 26px;
+    background: rgba(192,132,252,.12);
+    border: 1px solid rgba(192,132,252,.3);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: .72rem; color: var(--violet); font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  /* ── Clickable letter tiles ── */
+  .ind-letters { display: flex; gap: 5px; flex-shrink: 0; }
+
+  .ind-letter {
+    width: 46px; height: 46px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 9px;
+    font-size: 1.25rem;
+    font-family: 'Noto Serif Armenian', serif; font-weight: 700;
+    border: 2px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+    user-select: none;
+    transition: background .2s, border-color .2s, color .2s, transform .15s, box-shadow .2s;
+  }
+  .ind-letter:hover {
+    border-color: var(--violet);
+    transform: translateY(-2px);
+    box-shadow: var(--glow-v);
+  }
+  .ind-letter.correct {
+    background: rgba(74,222,128,.18);
+    border-color: var(--green);
+    color: var(--green);
+    box-shadow: var(--glow-g);
+    transform: translateY(-1px);
+  }
+  .ind-letter.correct:hover {
+    border-color: #86efac;
+    box-shadow: 0 0 20px rgba(74,222,128,.55);
+  }
+
+  /* ── Score pill ── */
+  .score-pill {
+    margin-left: auto;
+    display: flex; align-items: center; gap: .45rem; flex-shrink: 0;
+  }
+  .score-label { font-size: .7rem; color: var(--text-muted); }
+  .score-num {
+    font-size: 1.15rem; font-weight: 800;
+    font-family: 'Noto Serif Armenian', serif;
+    min-width: 20px; text-align: center;
+    transition: color .2s;
+  }
+  .s0 { color: var(--text-muted); }
+  .s1 { color: var(--amber); }
+  .s2 { color: var(--cyan); }
+  .s3 { color: var(--green); }
+
+  /* ── Progress ── */
+  .progress-bar { height: 4px; background: var(--border); border-radius: 2px; margin-top: .8rem; overflow: hidden; }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--violet-dim), var(--pink-dim));
+    border-radius: 2px; transition: width .5s ease;
+  }
+
+  /* ── Stats ── */
+  .stats-row { display: flex; gap: .7rem; margin-top: .6rem; flex-wrap: wrap; }
+  .stat-chip {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 8px; padding: .35rem .75rem;
+    font-size: .78rem; display: flex; align-items: center; gap: .35rem;
+  }
+  .stat-chip .val { font-weight: 700; color: var(--cyan); }
+
+  /* ── History ── */
+  .history-list {
+    display: flex; flex-direction: column; gap: .35rem;
+    max-height: 155px; overflow-y: auto;
+    scrollbar-width: thin; scrollbar-color: var(--border) transparent;
+  }
+  .history-entry {
+    display: flex; align-items: center; gap: .55rem;
+    font-size: .76rem; padding: .28rem 0;
+    border-bottom: 1px solid rgba(255,255,255,.04);
+    animation: fadeIn .4s ease;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateX(-5px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+  .history-gen    { color: var(--text-muted); font-size: .68rem; min-width: 26px; }
+  .history-words  { display: flex; gap: .28rem; flex-wrap: wrap; }
+  .history-word   {
+    background: var(--surface2); border-radius: 4px;
+    padding: .08rem .35rem;
+    font-family: 'Noto Serif Armenian', serif; font-size: .76rem;
+    letter-spacing: 1px; color: var(--text); font-weight: 600;
+  }
+  .history-scores { margin-left: auto; display: flex; gap: .28rem; }
+  .history-score  { font-size: .68rem; color: var(--amber); }
+
+  /* ── AI Log ── */
+  .log-panel { height: fit-content; position: sticky; top: 1rem; }
+  .log-scroll {
+    max-height: 72vh; overflow-y: auto;
+    scrollbar-width: thin; scrollbar-color: var(--border) transparent;
+    display: flex; flex-direction: column;
+  }
+  .log-entry { padding: .85rem 0; border-bottom: 1px solid var(--border); animation: slideIn .45s ease; }
+  .log-entry:last-child { border-bottom: none; }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(-8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .log-step {
+    display: inline-flex; align-items: center; gap: .3rem;
+    font-size: .67rem; font-weight: 700; letter-spacing: 1px;
+    text-transform: uppercase; margin-bottom: .4rem;
+    padding: .18rem .55rem; border-radius: 4px;
+  }
+  .log-step.selection { background: rgba(251,191,36,.15);  color: var(--amber);  border: 1px solid rgba(251,191,36,.3); }
+  .log-step.crossover { background: rgba(103,232,249,.15); color: var(--cyan);   border: 1px solid rgba(103,232,249,.3); }
+  .log-step.mutation  { background: rgba(244,114,182,.15); color: var(--pink);   border: 1px solid rgba(244,114,182,.3); }
+  .log-step.result    { background: rgba(74,222,128,.15);  color: var(--green);  border: 1px solid rgba(74,222,128,.3); }
+  .log-step.init      { background: rgba(192,132,252,.15); color: var(--violet); border: 1px solid rgba(192,132,252,.3); }
+  .log-text   { font-size: .82rem; line-height: 1.65; color: var(--text); margin-bottom: .28rem; }
+  .log-detail { font-size: .73rem; color: var(--text-muted); line-height: 1.5; }
+
+  .hv { color: var(--violet); font-weight: 600; }
+  .hc { color: var(--cyan);   font-weight: 600; }
+  .hp { color: var(--pink);   font-weight: 600; }
+  .hg { color: var(--green);  font-weight: 600; }
+  .ha { color: var(--amber);  font-weight: 600; }
+
+  .log-empty {
+    text-align: center; padding: 2rem 1rem;
+    color: var(--text-muted); font-size: .85rem; line-height: 1.7;
+  }
+  .log-empty .flower {
+    font-size: 2rem; display: block; margin-bottom: .5rem;
+    animation: float 3s ease-in-out infinite;
+  }
+
+  /* ── Winner ── */
+  .winner-banner {
+    display: none; position: fixed; inset: 0;
+    background: rgba(13,10,18,.85); z-index: 100;
+    align-items: center; justify-content: center;
+    backdrop-filter: blur(8px);
+  }
+  .winner-banner.show { display: flex; animation: fadeIn .5s ease; }
+  .winner-box {
+    background: var(--surface);
+    border: 1px solid rgba(192,132,252,.4);
+    border-radius: 20px; padding: 2.5rem 2rem;
+    text-align: center; max-width: 380px;
+    box-shadow: 0 0 60px rgba(192,132,252,.2), 0 0 100px rgba(244,114,182,.1);
+  }
+  .winner-emoji { font-size: 3rem; display: block; margin-bottom: 1rem; animation: bounce .8s ease infinite alternate; }
+  @keyframes bounce {
+    from { transform: translateY(0) scale(1); }
+    to   { transform: translateY(-10px) scale(1.05); }
+  }
+  .winner-title {
+    font-family: 'Noto Serif Armenian', serif;
+    font-size: 1.6rem; font-weight: 900;
+    background: linear-gradient(135deg, var(--violet), var(--pink));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    margin-bottom: .5rem;
+  }
+  .winner-word {
+    font-family: 'Noto Serif Armenian', serif;
+    font-size: 2.5rem; font-weight: 900;
+    color: var(--green); letter-spacing: 4px;
+    margin: .8rem 0; text-shadow: 0 0 20px rgba(74,222,128,.5);
+  }
+  .winner-stats { font-size: .85rem; color: var(--text-muted); margin: 1rem 0; line-height: 1.7; }
+
+  .confetti { position: fixed; pointer-events: none; z-index: 101; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="wrapper">
+
+<header>
+  <div class="logo"><span class="logo-icon">🌸</span> Գուշակ Մանուշակ</div>
+  <p class="subtitle">Գենետիկ Ալգորիթմի Ուսուցողական Խաղ</p>
+</header>
+
+<div class="game-layout">
+
+  <!-- ══ LEFT ══ -->
+  <div style="display:flex;flex-direction:column;gap:1.2rem;">
+
+    <!-- Setup -->
+    <div class="card" id="setupCard">
+      <div class="card-title">🎯 Կարգավորում</div>
+      <div class="setup-area">
+        <div class="instructions">
+          <strong>Ինչպե՞ս խաղալ։</strong> Մտածեք <strong>3-տառանի անգլերեն բառ</strong> (օր.՝ CAT, DOG, SUN)։
+          Մուտքագրեք ստորև, ապա ԱԲ-ն կփորձի գուշակել։
+          Ամեն տառի վրա <strong>սեղմեք</strong>, եթե այն <strong>ճիշտ դիրքում է</strong> ձեր բառում — կանաչ կդառնա (+1 ֆիթնես)։
+          Նորից սեղմեք չեղարկելու համար։
+        </div>
+        <div class="word-input-row">
+          <div class="letter-boxes">
+            <input class="letter-box" id="l1" maxlength="1" placeholder="A" autocomplete="off">
+            <input class="letter-box" id="l2" maxlength="1" placeholder="B" autocomplete="off">
+            <input class="letter-box" id="l3" maxlength="1" placeholder="C" autocomplete="off">
+          </div>
+          <button class="btn btn-primary" onclick="startGame()">🌱 Սկսել Խաղը</button>
+        </div>
+        <p style="font-size:.75rem;color:var(--text-muted);">* Բառը կմնա գաղտնի ԱԲ-ի համար — դուք միայն  տառերի վրա պետք է սեղմեք</p>
+      </div>
+    </div>
+
+    <!-- Game -->
+    <div class="card hidden" id="gameCard">
+      <div class="generation-header">
+        <div class="card-title" style="margin:0;">🧬 Պոպուլյացիա</div>
+        <div class="gen-badge" id="genBadge">Սերունդ 1</div>
+      </div>
+      <p style="font-size:.78rem;color:var(--text-muted);margin-bottom:.9rem;">
+        Սեղմեք տառի վրա, եթե այն <span class="hg">ճիշտ դիրքում է</span> ձեր մտապահած բառում։ Կրկին սեղմեք, չեղարկելու համար.
+      </p>
+      <div class="individuals-grid" id="individualsGrid"></div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+      <div style="margin-top:1.2rem;display:flex;flex-direction:column;gap:.6rem;">
+        <button class="btn btn-evolve" id="evolveBtn" onclick="evolveGeneration()" disabled>⚡ Էվոլյուցիա — Հաջորդական սերունդ</button>
+        <div style="display:flex;gap:.6rem;">
+          <button class="btn btn-auto" id="autoMarkBtn" onclick="autoMark()" style="flex:1;">🎯 Ավտո-նշում</button>
+          <button class="btn btn-auto" id="autoEvolveBtn" onclick="autoMarkAndEvolve()" style="flex:1;">⚡🎯 Ավտո + Էվոլյուցիա</button>
+        </div>
+        <button class="btn btn-reset" onclick="resetGame()">🔄 Վերսկսել</button>
+      </div>
+    </div>
+
+    <!-- History -->
+    <div class="card hidden" id="historyCard">
+      <div class="card-title">📜 Էվոլյուցիայի պատմություն</div>
+      <div class="history-list" id="historyList"></div>
+      <div class="stats-row" id="statsRow"></div>
+    </div>
+
+  </div>
+
+  <!-- ══ RIGHT: AI Log ══ -->
+  <div class="log-panel">
+    <div class="card" style="height:100%">
+      <div class="card-title">🤖 ԱԲ-ի մտածողության մատյան</div>
+      <div class="log-scroll" id="logScroll">
+        <div class="log-empty" id="logEmpty">
+          <span class="flower">🌸</span>
+          Ես Մանուշակն եմ — ԱԲ, որ սովորում է բնական ընտրության միջոցով։<br><br>
+          Սկսեք խաղը և ես կբացատրեմ յուրաքանչյուր իմ քայլ։
+          <span class="ha">Ընտրություն</span>, <span class="hc">Խաչասերում</span> և <span class="hp">Մուտացիա</span>։
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- Winner -->
+<div class="winner-banner" id="winnerBanner">
+  <div class="winner-box">
+    <span class="winner-emoji">🎊</span>
+    <div class="winner-title">Մանուշակը գուշակեց!</div>
+    <div class="winner-word" id="winnerWord">---</div>
+    <div class="winner-stats" id="winnerStats"></div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center;font-size:1rem;" onclick="resetGame()">🌱 Նոր խաղ </button>
+  </div>
+</div>
+
+<script>
+/* ══════════════════════════════════════════════
+   CONSTANTS
+══════════════════════════════════════════════ */
+const ABC      = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const POP_SIZE = 8;
+const W_LEN    = 3;
+const MUT_RATE = 0.18;
+
+/* ══════════════════════════════════════════════
+   STATE
+══════════════════════════════════════════════ */
+let targetWord  = '';
+let population  = [];           // string[]
+let correct     = [];           // boolean[POP_SIZE][W_LEN]
+let generation  = 1;
+let evolutions  = 0;
+let gameActive  = false;
+let history     = [];
+
+/* ══════════════════════════════════════════════
+   HELPERS
+══════════════════════════════════════════════ */
+const randChar = () => ABC[Math.floor(Math.random() * ABC.length)];
+const randInd  = () => Array.from({length: W_LEN}, randChar).join('');
+const fitness  = i  => correct[i].filter(Boolean).length;
+const maxFit   = () => Math.max(...population.map((_, i) => fitness(i)));
+
+/* ══════════════════════════════════════════════
+   INPUT AUTO-ADVANCE
+══════════════════════════════════════════════ */
+document.querySelectorAll('.letter-box').forEach((box, i, boxes) => {
+  box.addEventListener('input', e => {
+    e.target.value = e.target.value.toUpperCase().replace(/[^A-Z]/g, '');
+    if (e.target.value && i < boxes.length - 1) boxes[i + 1].focus();
+  });
+  box.addEventListener('keydown', e => {
+    if (e.key === 'Backspace' && !e.target.value && i > 0) boxes[i - 1].focus();
+  });
+});
+
+/* ══════════════════════════════════════════════
+   START
+══════════════════════════════════════════════ */
+function startGame() {
+  const w = ['l1','l2','l3'].map(id => document.getElementById(id).value.toUpperCase()).join('');
+  if (!/^[A-Z]{3}$/.test(w)) { alert('Խնդրում եմ մուտքագրել 3 լատինատառ։'); return; }
+
+  targetWord = w;
+  generation = 1; evolutions = 0; history = []; gameActive = true;
+  ['l1','l2','l3'].forEach(id => { document.getElementById(id).value = ''; });
+
+  population = Array.from({length: POP_SIZE}, randInd);
+  correct    = Array.from({length: POP_SIZE}, () => Array(W_LEN).fill(false));
+
+  document.getElementById('setupCard').classList.add('hidden');
+  document.getElementById('gameCard').classList.remove('hidden');
+  document.getElementById('historyCard').classList.remove('hidden');
+
+  renderPop();
+  updateStats();
+
+  addLog('init',
+    '🌱 Ծնվեց առաջին պոպուլյացիան',
+    `Ես պատահականորեն ստեղծեցի <span class="hv">${POP_SIZE} իրարից անկախ</span> — 3-տառանոց տողեր: <strong>${population.join(', ')}</strong>.<br>
+     Սեղմեք ճիշտ տեղում գտնվող տառի վրա, այն կդառնա կանաչ և կունենանք +1 fitnes.`,
+    `Fitnes = Ճիշտ դիրքում գտնվող տառերի քանակ (0–${W_LEN}). ${W_LEN}/${W_LEN} = Գուշակեցի! 🎉`
+  );
+}
+
+/* ══════════════════════════════════════════════
+   RENDER POPULATION
+══════════════════════════════════════════════ */
+function renderPop() {
+  const grid = document.getElementById('individualsGrid');
+  grid.innerHTML = '';
+  document.getElementById('genBadge').textContent = `Սերունդ ${generation}`;
+
+  const eliteI = population.length - 1; // elite is always last
+
+  population.forEach((ind, i) => {
+    /* card */
+    const card = document.createElement('div');
+    card.className = 'individual-card' + (i === eliteI && generation > 1 ? ' elite' : '');
+    card.id = `ind-${i}`;
+
+    /* number */
+    const num = Object.assign(document.createElement('div'), {className: 'ind-number', textContent: i + 1});
+
+    /* elite badge */
+    if (i === eliteI && generation > 1) {
+      const badge = document.createElement('div');
+      badge.className = 'elite-badge';
+      badge.textContent = '👑 Էլիտ';
+      card.appendChild(badge);
+    }
+
+    /* letters */
+    const letDiv = document.createElement('div');
+    letDiv.className = 'ind-letters';
+    ind.split('').forEach((ch, j) => {
+      const tile = document.createElement('div');
+      tile.className = 'ind-letter' + (correct[i][j] ? ' correct' : '');
+      tile.textContent = ch;
+      tile.onclick = () => toggleLetter(i, j);
+      letDiv.appendChild(tile);
+    });
+
+    /* score pill */
+    const sc = fitness(i);
+    const pill = document.createElement('div');
+    pill.className = 'score-pill';
+    pill.innerHTML = `<span class="score-label">Ֆիթնես</span><span class="score-num s${sc}" id="sn-${i}">${sc}</span>`;
+
+    card.append(num, letDiv, pill);
+    grid.appendChild(card);
+  });
+
+  updateProgressBar();
+  document.getElementById('evolveBtn').disabled = false; // always allow evolve
+}
+
+/* ══════════════════════════════════════════════
+   TOGGLE LETTER
+══════════════════════════════════════════════ */
+function toggleLetter(indIdx, letterIdx) {
+  if (!gameActive) return;
+
+  correct[indIdx][letterIdx] = !correct[indIdx][letterIdx];
+
+  /* update tile */
+  const card = document.getElementById(`ind-${indIdx}`);
+  const tiles = card.querySelectorAll('.ind-letter');
+  tiles[letterIdx].classList.toggle('correct', correct[indIdx][letterIdx]);
+
+  /* update score */
+  const sc = fitness(indIdx);
+  const sn = document.getElementById(`sn-${indIdx}`);
+  sn.textContent = sc;
+  sn.className = `score-num s${sc}`;
+
+  updateProgressBar();
+
+  /* win? */
+  if (sc === W_LEN) setTimeout(() => showWinner(population[indIdx]), 450);
+}
+
+function updateProgressBar() {
+  document.getElementById('progressFill').style.width = ((maxFit() / W_LEN) * 100) + '%';
+}
+
+/* ══════════════════════════════════════════════
+   AUTO-MARK
+══════════════════════════════════════════════ */
+function autoMark() {
+  if (!gameActive) return;
+  let anyChange = false;
+  population.forEach((word, i) => {
+    word.split('').forEach((ch, j) => {
+      const shouldBeCorrect = ch === targetWord[j];
+      if (correct[i][j] !== shouldBeCorrect) {
+        correct[i][j] = shouldBeCorrect;
+        anyChange = true;
+      }
+    });
+  });
+
+  if (anyChange) {
+    renderPop();
+    /* check win */
+    population.forEach((word, i) => {
+      if (fitness(i) === W_LEN) setTimeout(() => showWinner(word), 300);
+    });
+  }
+}
+
+function autoMarkAndEvolve() {
+  if (!gameActive) return;
+  autoMark();
+  /* small delay so the green tiles visually flash before evolving */
+  setTimeout(() => {
+    if (gameActive) evolveGeneration();
+  }, 400);
+}
+
+/* ══════════════════════════════════════════════
+   EVOLVE
+══════════════════════════════════════════════ */
+function evolveGeneration() {
+  if (!gameActive) return;
+
+  const scores   = population.map((_, i) => fitness(i));
+  const totalFit = scores.reduce((a, b) => a + Math.max(b, 0.1), 0);
+
+  function pickParent() {
+    let r = Math.random() * totalFit;
+    for (let i = 0; i < POP_SIZE; i++) { r -= Math.max(scores[i], 0.1); if (r <= 0) return i; }
+    return POP_SIZE - 1;
+  }
+
+  /* ── selection log ── */
+  const pAi = pickParent();
+  let pBi = pickParent(), att = 0;
+  while (pBi === pAi && ++att < 12) pBi = pickParent();
+
+  const probs = scores.map(s => ((Math.max(s, 0.1) / totalFit) * 100).toFixed(1));
+  addLog('selection',
+    '🎰 Ռուլետկայի ընտրություն',
+    `Fitnes-ի հիմման վրա ընտրեցի <span class="ha">Ծնող A = «${population[pAi]}»</span> (${scores[pAi]}♦) և
+     <span class="ha">Ծնող B = «${population[pBi]}»</span> (${scores[pBi]}♦).<br>
+     Ավելի բարձր fitnes → ավելի մեծ հավանականություն ընտրվելու համար։`,
+    `Hav. = ${population.map((p,i)=>`«${p}» ${probs[i]}%`).join(' | ')}`
+  );
+
+  /* ── elitism: find the best individual ── */
+  const eliteIdx   = scores.indexOf(Math.max(...scores));
+  const eliteWord  = population[eliteIdx];
+  const eliteScore = scores[eliteIdx];
+  const eliteCorrect = correct[eliteIdx].slice(); // save which letters were marked
+
+  /* ── crossover + mutation ── */
+  const newPop = [];
+  for (let c = 0; c < POP_SIZE - 1; c++) {  /* one slot reserved for elite */
+    const ai = pickParent(), bi = pickParent();
+    const pA = population[ai], pB = population[bi];
+    const cp = Math.floor(Math.random() * (W_LEN - 1)) + 1;
+    const arr = (pA.slice(0, cp) + pB.slice(cp)).split('');
+
+    let mutated = false, mutPos = -1, oldCh = '';
+    for (let j = 0; j < W_LEN; j++) {
+      if (Math.random() < MUT_RATE) {
+        oldCh = arr[j]; arr[j] = randChar();
+        mutated = true; mutPos = j;
+      }
+    }
+
+    /* ── duplicate elimination ── */
+    const existingWords = new Set([eliteWord, ...newPop.map(n => n.child)]);
+    let dupAttempts = 0;
+    while (existingWords.has(arr.join('')) && dupAttempts < 30) {
+      const pos = Math.floor(Math.random() * W_LEN);
+      const before = arr[pos];
+      let newCh = randChar();
+      let chAttempts = 0;
+      while (newCh === arr[pos] && chAttempts < 10) { newCh = randChar(); chAttempts++; }
+      if (!mutated) { oldCh = before; mutPos = pos; mutated = true; }
+      arr[pos] = newCh;
+      dupAttempts++;
+    }
+
+    newPop.push({ child: arr.join(''), pA, pB, cp, mutated, mutPos, oldCh });
+  }
+
+  addLog('crossover',
+    '🔀 Խաչասերում (Crossover)',
+    `Ծնողների «ԴՆԹ»-ն խաչասերման ենթարկվեց՝ ինչպես բնության մեջ ժառանգականությամբ։<br>
+     Կտրման կետը = <span class="hc">${newPop[0].cp}</span>-րդ տառ.`,
+    newPop.map((n,i) =>
+      `Երեխա ${i+1}: «${n.pA}»[0:${n.cp}]+«${n.pB}»[${n.cp}:] = <strong>«${n.child}»</strong>`
+    ).join('<br>')
+  );
+
+  addLog('selection',
+    '👑 Էլիտիզմ',
+    `Լավագույն անհատը <span class="hg">«${eliteWord}»</span> (${eliteScore}♦ ֆիթնես) <strong>անփոփոխ</strong> անցնում է հաջորդ սերունդ։<br>
+     Նրա նշված տառերը պահպանվում են — ոչ մի ձեռք բերած արդյունք չի կորչի։`,
+    `Էլիտ = «${eliteWord}» → պաշտպանված է մուտացիայից և կորուստից`
+  );
+
+  const mutants = newPop.filter(n => n.mutated);
+  if (mutants.length) {
+    addLog('mutation',
+      '☢️ Մուտացիա (Mutation)',
+      `${mutants.length} անհատ <span class="hp">մուտացիայի</span> ենթարկվեց (${(MUT_RATE*100).toFixed(0)}% հավ.).<br>
+       Մուտացիան կանխում է <em>Գլոբալ Օպտիմումի</em> կողպումը մեկ տեղ — ավելացնում բազմազանություն.`,
+      mutants.map(n =>
+        `«${n.child}»: <span class="hp">${n.oldCh}→${n.child[n.mutPos]}</span> (${n.mutPos+1}-ին դիրք)`
+      ).join('<br>')
+    );
+  } else {
+    addLog('mutation',
+      '☢️ Մուտացիա',
+      `Այս անգամ <span class="hp">մուտացիա չի տեղի ունեցել</span> (${(MUT_RATE*100).toFixed(0)}% հավ. — բախտը չի բերել).<br>
+       Դա նորմալ է — ոչ ամեն սերնդում է մուտացիա լինում.`,
+      ''
+    );
+  }
+
+  /* save history */
+  history.push({ gen: generation, words: population.slice(), scores });
+
+  /* advance — elite goes last so it's visually distinct */
+  population = [...newPop.map(n => n.child), eliteWord];
+  correct    = Array.from({length: POP_SIZE - 1}, () => Array(W_LEN).fill(false));
+  correct.push(eliteCorrect); // restore elite's marked letters
+  generation++;
+  evolutions++;
+
+  addLog('result',
+    `📊 Սերունդ ${generation} Ծնվեց`,
+    `Նոր <span class="hv">պոպուլյացիան</span>. <strong>${population.join(', ')}</strong>.<br>
+     <span class="hg">👑 «${eliteWord}»</span> — էլիտն է, անփոփոխ անցել է հաջորդ սերունդ (${eliteScore}♦).<br>
+     Սեղմե՛ք ճիշտ տառերի վրա, կամ անմիջապես սեղմե՛ք «Էվոլյուցիա» եթե ամեն տառ սխալ է.`,
+    `0 = ոչ մեկ ճիշտ | 1 = 1 ճիշտ | 2 = 2 ճիշտ | 3 = ԳՈՒՇԱԿԵՑԻ! 🎉`
+  );
+
+  renderPop();
+  renderHistory();
+  updateStats();
+}
+
+/* ══════════════════════════════════════════════
+   LOG
+══════════════════════════════════════════════ */
+function addLog(type, title, text, detail) {
+  document.getElementById('logEmpty')?.remove();
+
+  const scroll  = document.getElementById('logScroll');
+  const entry   = document.createElement('div');
+  entry.className = 'log-entry';
+
+  const stepEl  = document.createElement('div');
+  stepEl.className = `log-step ${type}`;
+  stepEl.innerHTML = title;
+
+  const textEl  = document.createElement('div');
+  textEl.className = 'log-text';
+  textEl.innerHTML = text;
+
+  entry.append(stepEl, textEl);
+
+  if (detail) {
+    const det = document.createElement('div');
+    det.className = 'log-detail';
+    det.innerHTML = detail;
+    entry.appendChild(det);
+  }
+
+  scroll.insertBefore(entry, scroll.firstChild);
+  scroll.scrollTop = 0;
+}
+
+/* ══════════════════════════════════════════════
+   HISTORY
+══════════════════════════════════════════════ */
+function renderHistory() {
+  const list = document.getElementById('historyList');
+  list.innerHTML = '';
+  [...history].reverse().forEach(h => {
+    const row = document.createElement('div');
+    row.className = 'history-entry';
+
+    const gl  = Object.assign(document.createElement('div'), {className:'history-gen', textContent:`G${h.gen}`});
+    const wds = document.createElement('div');
+    wds.className = 'history-words';
+    h.words.forEach(w => {
+      const d = Object.assign(document.createElement('div'), {className:'history-word', textContent:w});
+      wds.appendChild(d);
+    });
+    const scs = document.createElement('div');
+    scs.className = 'history-scores';
+    h.scores.forEach(s => {
+      const d = Object.assign(document.createElement('div'), {
+        className:'history-score',
+        textContent: '♦'.repeat(s) + '◇'.repeat(W_LEN - s)
+      });
+      scs.appendChild(d);
+    });
+
+    row.append(gl, wds, scs);
+    list.appendChild(row);
+  });
+}
+
+/* ══════════════════════════════════════════════
+   STATS
+══════════════════════════════════════════════ */
+function updateStats() {
+  document.getElementById('statsRow').innerHTML =
+    `<div class="stat-chip">Սերունդ <span class="val">${generation}</span></div>
+     <div class="stat-chip">Էվոլ. <span class="val">${evolutions}</span></div>
+     <div class="stat-chip">Անհատ <span class="val">${POP_SIZE}</span></div>`;
+}
+
+/* ══════════════════════════════════════════════
+   WINNER
+══════════════════════════════════════════════ */
+function showWinner(word) {
+  if (!gameActive) return;
+  gameActive = false;
+
+  document.querySelectorAll('.individual-card').forEach((card, i) => {
+    if (population[i] === word && fitness(i) === W_LEN) {
+      card.classList.add('winner');
+      card.querySelectorAll('.ind-letter').forEach(t => t.classList.add('correct'));
+    }
+  });
+
+  addLog('result',
+    '🏆 ԳԼՈԲԱԼ ՕՊՏԻՄՈՒՄ ԳՏՆՎԵՑ!',
+    `Մանուշակը հասավ <span class="hg">Գլոբալ Օպտիմումին</span>!<br>
+     Բառը <strong>«${word}»</strong> — ֆիթնես ${W_LEN}/${W_LEN}.<br>
+     Բնական ընտրությունը գտավ պատասխանն ընդամենը ${evolutions} քայլում! 🌸`,
+    `Ամփոփ. ${generation-1} սերունդ | ${evolutions} էվոլյուցիայի քայլ | ${POP_SIZE*(generation-1)} գնահատված անհատ`
+  );
+
+  document.getElementById('winnerWord').textContent = word;
+  document.getElementById('winnerStats').innerHTML =
+    `Բառը <strong>«${word}»</strong> գուշակվեց <strong>${generation-1}</strong>-րդ սերնդում<br>
+     <strong>${evolutions}</strong> էվոլյուցիայի քայլ | <strong>${POP_SIZE*(generation-1)}</strong> անհատ`;
+
+  setTimeout(() => {
+    document.getElementById('winnerBanner').classList.add('show');
+    confetti();
+  }, 850);
+}
+
+/* ══════════════════════════════════════════════
+   CONFETTI
+══════════════════════════════════════════════ */
+function confetti() {
+  if (!document.getElementById('cf-kf')) {
+    const s = document.createElement('style');
+    s.id = 'cf-kf';
+    s.textContent = '@keyframes cffall{to{transform:translateY(110vh) rotate(720deg);opacity:0}}';
+    document.head.appendChild(s);
+  }
+  const cols = ['#c084fc','#f472b6','#67e8f9','#4ade80','#fbbf24'];
+  for (let i = 0; i < 72; i++) {
+    const c = document.createElement('div');
+    c.className = 'confetti';
+    c.style.cssText = `
+      left:${Math.random()*100}vw; top:-16px;
+      width:${6+Math.random()*8}px; height:${6+Math.random()*8}px;
+      background:${cols[Math.floor(Math.random()*cols.length)]};
+      border-radius:${Math.random()>.5?'50%':'3px'};
+      animation:cffall ${1.4+Math.random()*2}s ease-in forwards;
+      animation-delay:${Math.random()*.9}s;`;
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 4500);
+  }
+}
+
+/* ══════════════════════════════════════════════
+   RESET
+══════════════════════════════════════════════ */
+function resetGame() {
+  targetWord = ''; population = []; correct = [];
+  generation = 1; evolutions = 0; gameActive = false; history = [];
+
+  document.getElementById('winnerBanner').classList.remove('show');
+  document.getElementById('setupCard').classList.remove('hidden');
+  document.getElementById('gameCard').classList.add('hidden');
+  document.getElementById('historyCard').classList.add('hidden');
+  document.getElementById('logScroll').innerHTML = `
+    <div class="log-empty" id="logEmpty">
+      <span class="flower">🌸</span>
+      Ես Մանուշակն եմ — ԱԲ, որ սովորում է բնական ընտրության միջոցով։<br><br>
+      Սկսեք խաղը և ես կբացատրեմ յուրաքանչյուր իմ քայլ։
+      <span class="ha">Ընտրություն</span>, <span class="hc">Խաչասերում</span> և <span class="hp">Մուտացիա</span>։
+    </div>`;
+  ['l1','l2','l3'].forEach(id => { document.getElementById(id).value = ''; });
+  document.getElementById('l1').focus();
+}
+</script>
+</body>
+</html>
