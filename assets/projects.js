@@ -16,6 +16,11 @@ window.PROJECTS = [
     repo: GH + "mealpro-project-plan", demo: null,
   },
   {
+    id: "decisions", title: "Decision-making methods: from decision criteria to a genetic algorithm", year: "2025–2026", sort: 2026.82, tags: ["Algorithms"],
+    summary: "Six decision problems solved in Python: choosing under uncertainty, balancing conflicting goals, a stochastic game, equipment replacement, resource allocation and memory allocation.",
+    repo: GH + "decision-making-methods", demo: null,
+  },
+  {
     id: "scentmind", title: "ScentMind: multi-agent perfume recommender with an expert system, k-NN and a local LLM", year: "2026", sort: 2026.3,
     tags: ["Multi-agent", "NLP"],
     summary: "Perfume recommender: a rule-based expert agent, a k-NN agent and a local LLM agent (Ollama) behind a Flask app.",
