@@ -99,10 +99,10 @@ window.MILESTONES = [
   { sort: 2026.985, kind: "edu", title: "AI student, Picsart Academy", note: "since Oct 2025" },
   { sort: 2025.8, kind: "award", title: "Certificate: The Elements of Data Science", note: "EPAM Systems · Oct 2025" },
   { sort: 2025.4, kind: "work", title: "Data Analyst, LIGA INSURANCE", note: "May – Sep 2025" },
-  { sort: 2025.07, kind: "award", title: "Certificates: Advanced Python and Machine Learning", note: "SmartCode · Jan 2025" },
+  { sort: 2024.45, kind: "award", title: "Certificates: Advanced Python and Machine Learning", note: "SmartCode · 2023 – 2024" },
   { sort: 2025.05, kind: "award", title: "LIGA INSURANCE nominal scholarship", note: "Jan 2025" },
   { sort: 2024.9, kind: "mentor", title: "AI volunteer, Karapp", note: "Nov 2024 – Jan 2025" },
-  { sort: 2024.4, kind: "work", title: "Junior Python Engineer, SmartCode", note: "internship · Nov 2023 – Jun 2024" },
-  { sort: 2023.5, kind: "work", title: "Data Research Analyst, Melon AI", note: "internship · Jun – Nov 2023" },
+  { sort: 2024.4, kind: "work", title: "Junior Python Engineer, SmartCode", note: "Nov 2023 – Jun 2024" },
+  { sort: 2023.5, kind: "work", title: "Data Research Analyst, Melon AI", note: "Jun – Nov 2023" },
   { sort: 2022.7, kind: "edu", title: "Started my Bachelor's in Artificial Intelligence" },
 ];
